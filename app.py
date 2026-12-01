@@ -39,8 +39,20 @@ ALLOWED_EXTENSIONS = {"csv", "json", "txt", "db", "sqlite", "sqlite3", "apk", "x
 MAX_CONTENT_LENGTH = 50 * 1024 * 1024
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "CHANGE-ME-before-deployment-" + uuid.uuid4().hex)
+
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+if not SECRET_KEY:
+    raise RuntimeError(
+        "SECRET_KEY environment variable is missing. "
+        "Set a permanent SECRET_KEY in Render."
+    )
+
+app.config["SECRET_KEY"] = SECRET_KEY
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
+app.config["SESSION_COOKIE_NAME"] = "forensiclab_session"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 def db():
     DB_PATH.parent.mkdir(exist_ok=True)
